@@ -1,10 +1,22 @@
-# NIMA — 	Nichos e Inteligencia de Mercado Avanzada
+ <div align="center">
+  <img src="assets/nima-logo.png" width="550" alt="NIMA Logo">
 
-**Alistin** es una extensión de Google Chrome desarrollada para facilitar la investigación de mercado y el análisis competitivo dentro de Mercado Libre Colombia.
+  # NIMA
+
+  **Analiza · Descubre · Vende mejor**
+
+  Inteligencia de mercado e investigación comercial.
+
+  ---
+</div>
+
+## ¿Qué es NIMA?
+
+NIMA es una herramienta de análisis de mercado diseñada para ayudar a vendedores y emprendedores a investigar productos, estudiar competidores y detectar oportunidades comerciales dentro de marketplaces.
 
 ## Objetivo
 
-Proporcionar herramientas que permitan a los vendedores analizar publicaciones, estudiar precios y obtener información útil para la toma de decisiones comerciales.
+Facilitar la toma de decisiones comerciales mediante herramientas de análisis, comparación de publicaciones y estudio de mercado.
 
 ## Funcionalidades
 
