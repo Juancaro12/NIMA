@@ -1,0 +1,197 @@
+#ml-nicho-panel {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 340px;
+  background: #ffffff;
+  border: 2px solid #ffe600;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  font-family: Arial, sans-serif;
+  z-index: 99999;
+  color: #333;
+  overflow: hidden;
+}
+
+#ml-nicho-header {
+  background: #ffe600;
+  padding: 10px 14px;
+  font-weight: bold;
+  font-size: 13px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+}
+
+#ml-nicho-body {
+  padding: 12px 14px;
+  font-size: 12.5px;
+  max-height: 82vh;
+  overflow-y: auto;
+}
+
+.ml-cat-badge {
+  background: #333;
+  color: #ffe600;
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  margin-bottom: 10px;
+  display: block;
+  text-align: center;
+  font-weight: bold;
+}
+
+.ml-stat-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  border-bottom: 1px solid #f0f0f0;
+  padding-bottom: 4px;
+}
+
+.ml-stat-val {
+  font-weight: bold;
+  color: #00a650;
+}
+
+.ml-calc-box {
+  background: #f8f9fa;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  padding: 8px;
+  margin-top: 10px;
+}
+
+.ml-leader-box {
+  background: #f2fbf6;
+  border: 1px solid #bce3cc;
+  border-radius: 6px;
+  padding: 8px;
+  margin-top: 10px;
+}
+
+.ml-section-header {
+  font-weight: bold;
+  color: #222;
+  font-size: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+.ml-section-header:hover {
+  color: #3483fa;
+}
+
+#ml-calc-content, #ml-leader-content {
+  margin-top: 8px;
+}
+
+.ml-input-group {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.ml-input-group input, .ml-input-group select {
+  width: 135px;
+  padding: 4px 6px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.ml-profit-res {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed #ccc;
+  font-weight: bold;
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.ml-keywords {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ml-kw-tag {
+  background: #eef3ff;
+  color: #3483fa;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.ml-kw-tag.leader {
+  background: #dcf5e7;
+  color: #007a3d;
+}
+
+.ml-export-btn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px;
+  background: #3483fa;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.ml-export-btn:hover {
+  background: #2968c8;
+}
+
+.ml-card-badge {
+  background: #e6f7ee;
+  border-top: 2px solid #00a650;
+  color: #005c2b;
+  font-size: 11px;
+  padding: 6px 8px;
+  font-family: Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ml-card-badge.no-sales {
+  background: #f5f5f5;
+  border-top: 2px solid #ccc;
+  color: #666;
+}
+
+.ml-badge-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: bold;
+}
+
+.ml-tag-pill {
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 10px;
+  margin-left: 4px;
+}
+
+.ml-tag-full {
+  background: #00a650;
+  color: #fff;
+}
+
+.ml-tag-ad {
+  background: #ffe600;
+  color: #333;
+}
