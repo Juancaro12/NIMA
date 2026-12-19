@@ -1,4 +1,4 @@
-# Alistin — Analizador de Nichos para Mercado Libre Colombia
+# NIMA — 	Nichos e Inteligencia de Mercado Avanzada
 
 **Alistin** es una extensión de Google Chrome desarrollada para facilitar la investigación de mercado y el análisis competitivo dentro de Mercado Libre Colombia.
 
