@@ -1,6 +1,4 @@
 
-require("dotenv").config();
-
 const express = require("express");
 const cors = require("cors");
 const crypto = require("crypto");
@@ -8,17 +6,28 @@ const crypto = require("crypto");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(cors());
-app.use(express.json());
-
 const CLIENT_ID = process.env.ML_CLIENT_ID;
 const CLIENT_SECRET = process.env.ML_CLIENT_SECRET;
 const REDIRECT_URI = process.env.ML_REDIRECT_URI;
 
-// Estado temporal de autorización.
-// Para producción utilizaremos almacenamiento persistente.
+app.use(cors());
+app.use(express.json());
+
+// Almacenamiento temporal: SOLO para pruebas.
+// Se perderá cuando Render reinicie el servidor.
 const pendingAuth = new Map();
 
+function cleanExpiredStates() {
+  const now = Date.now();
+
+  for (const [state, data] of pendingAuth.entries()) {
+    if (now - data.createdAt > 10 * 60 * 1000) {
+      pendingAuth.delete(state);
+    }
+  }
+}
+
+// Página principal
 app.get("/", (req, res) => {
   res.json({
     app: "NIMA API",
@@ -26,21 +35,34 @@ app.get("/", (req, res) => {
   });
 });
 
+// Comprobar servidor
 app.get("/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
-// Iniciar autorización de Mercado Libre
+// Iniciar OAuth con PKCE
 app.get("/oauth/mercadolibre", (req, res) => {
-  if (!CLIENT_ID || !REDIRECT_URI) {
-    return res.status(500).json({
-      error: "Falta configurar ML_CLIENT_ID o ML_REDIRECT_URI"
-    });
+  if (!CLIENT_ID || !CLIENT_SECRET || !REDIRECT_URI) {
+    return res.status(500).send(
+      "Faltan variables de configuración en Render."
+    );
   }
 
-  const state = crypto.randomBytes(24).toString("hex");
+  cleanExpiredStates();
+
+  const state = crypto.randomBytes(32).toString("hex");
+
+  const codeVerifier = crypto
+    .randomBytes(32)
+    .toString("base64url");
+
+  const codeChallenge = crypto
+    .createHash("sha256")
+    .update(codeVerifier)
+    .digest("base64url");
 
   pendingAuth.set(state, {
+    codeVerifier,
     createdAt: Date.now()
   });
 
@@ -52,63 +74,112 @@ app.get("/oauth/mercadolibre", (req, res) => {
   authorizationUrl.searchParams.set("client_id", CLIENT_ID);
   authorizationUrl.searchParams.set("redirect_uri", REDIRECT_URI);
   authorizationUrl.searchParams.set("state", state);
+  authorizationUrl.searchParams.set("code_challenge", codeChallenge);
+  authorizationUrl.searchParams.set("code_challenge_method", "S256");
 
   res.redirect(authorizationUrl.toString());
 });
 
-// Recibir respuesta de Mercado Libre
+// Recibir autorización
 app.get("/oauth/mercadolibre/callback", async (req, res) => {
   const { code, state, error } = req.query;
 
   if (error) {
-    return res.status(400).send("Autorización rechazada.");
+    return res.status(400).send(
+      "Mercado Libre rechazó la autorización."
+    );
+  }
+
+  if (typeof state !== "string" || typeof code !== "string") {
+    return res.status(400).send(
+      "Faltan parámetros de autorización."
+    );
   }
 
   const pending = pendingAuth.get(state);
 
-  if (!pending || Date.now() - pending.createdAt > 10 * 60 * 1000) {
-    return res.status(400).send("Estado OAuth inválido o vencido.");
+  if (!pending) {
+    return res.status(400).send(
+      "Estado OAuth inválido o vencido. Inicia nuevamente la conexión desde NIMA."
+    );
   }
 
   pendingAuth.delete(state);
 
-  if (!code || !CLIENT_SECRET || !CLIENT_ID || !REDIRECT_URI) {
-    return res.status(400).send("Falta información para completar OAuth.");
+  if (Date.now() - pending.createdAt > 10 * 60 * 1000) {
+    return res.status(400).send(
+      "La autorización ha caducado. Inténtalo nuevamente."
+    );
   }
 
   try {
-    const response = await fetch(
+    const tokenResponse = await fetch(
       "https://api.mercadolibre.com/oauth/token",
       {
         method: "POST",
         headers: {
-          "Content-Type": "application/x-www-form-urlencoded"
+          "Content-Type": "application/x-www-form-urlencoded",
+          "Accept": "application/json"
         },
         body: new URLSearchParams({
           grant_type: "authorization_code",
           client_id: CLIENT_ID,
           client_secret: CLIENT_SECRET,
           code,
-          redirect_uri: REDIRECT_URI
+          redirect_uri: REDIRECT_URI,
+          code_verifier: pending.codeVerifier
         })
       }
     );
 
-    const data = await response.json();
+    const tokenData = await tokenResponse.json();
 
-    if (!response.ok) {
-      console.error("Error OAuth:", data);
-      return res.status(400).send("No fue posible obtener los tokens.");
+    if (!tokenResponse.ok) {
+      console.error("Error al intercambiar autorización:", tokenData);
+      return res.status(400).send(
+        "No se pudo completar el intercambio OAuth. Revisa la configuración."
+      );
     }
 
-    // No enviar tokens al navegador.
-    // En la siguiente etapa los guardaremos en almacenamiento seguro.
-    console.log("Cuenta autorizada:", data.user_id);
+    // Consultar identidad del usuario autorizado
+    const userResponse = await fetch(
+      "https://api.mercadolibre.com/users/me",
+      {
+        headers: {
+          Authorization: `Bearer ${tokenData.access_token}`
+        }
+      }
+    );
 
-    res.send("¡Mercado Libre autorizado correctamente en NIMA!");
+    const userData = await userResponse.json();
+
+    if (!userResponse.ok) {
+      console.error("Error consultando usuario:", userData);
+      return res.status(400).send(
+        "Autorización recibida, pero no se pudo consultar el usuario."
+      );
+    }
+
+    // No guardar ni mostrar tokens en esta etapa de pruebas.
+    console.log("NIMA: usuario de prueba autorizado", userData.id);
+
+    res.send(`
+      <html>
+        <head><title>NIMA - OAuth</title></head>
+        <body style="font-family:Arial;padding:35px">
+          <h1>¡NIMA conectado!</h1>
+          <p>La autorización de Mercado Libre fue exitosa.</p>
+          <p>Usuario de prueba: ${String(userData.id)}</p>
+          <p>Ya puedes cerrar esta ventana.</p>
+        </body>
+      </html>
+    `);
+
   } catch (err) {
-    console.error(err);
-    res.status(500).send("Error interno durante la autorización.");
+    console.error("Error OAuth:", err);
+    res.status(500).send(
+      "Error interno al procesar la autorización."
+    );
   }
 });
 
