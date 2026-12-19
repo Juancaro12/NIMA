@@ -1,16 +1,17 @@
 {
   "manifest_version": 3,
-  "name": "Analizador de Nichos ML Colombia",
-  "version": "1.1",
-  "description": "Extrae resumen de precios, ventas cada 30 días y keywords en Mercado Libre Colombia.",
-  "permissions": [
-    "storage"
-  ],
+  "name": "NIMA - Intelligence Commerce",
+  "version": "1.3.0",
+  "description": "Analiza nichos y publicaciones individuales de Mercado Libre Colombia.",
+  "permissions": [],
+  "host_permissions": ["https://*.mercadolibre.com.co/*"],
   "content_scripts": [
     {
-      "matches": ["*://*.mercadolibre.com.co/*"],
+      "matches": ["https://*.mercadolibre.com.co/*", "http://*.mercadolibre.com.co/*"],
       "js": ["content.js"],
-      "css": ["styles.css"]
+      "css": ["styles.css"],
+      "run_at": "document_idle"
     }
   ]
 }
+
