@@ -1,197 +1,60 @@
-#ml-nicho-panel {
+#nima-panel {
   position: fixed;
-  bottom: 20px;
   right: 20px;
-  width: 340px;
-  background: #ffffff;
-  border: 2px solid #ffe600;
-  border-radius: 10px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-  font-family: Arial, sans-serif;
-  z-index: 99999;
-  color: #333;
+  bottom: 20px;
+  z-index: 999999;
+  width: 360px;
+  max-width: calc(100vw - 28px);
+  max-height: 86vh;
   overflow: hidden;
-}
-
-#ml-nicho-header {
-  background: #ffe600;
-  padding: 10px 14px;
-  font-weight: bold;
-  font-size: 13px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  cursor: pointer;
-}
-
-#ml-nicho-body {
-  padding: 12px 14px;
-  font-size: 12.5px;
-  max-height: 82vh;
-  overflow-y: auto;
-}
-
-.ml-cat-badge {
-  background: #333;
-  color: #ffe600;
-  font-size: 11px;
-  padding: 4px 8px;
-  border-radius: 5px;
-  margin-bottom: 10px;
-  display: block;
-  text-align: center;
-  font-weight: bold;
-}
-
-.ml-stat-row {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 6px;
-  border-bottom: 1px solid #f0f0f0;
-  padding-bottom: 4px;
-}
-
-.ml-stat-val {
-  font-weight: bold;
-  color: #00a650;
-}
-
-.ml-calc-box {
-  background: #f8f9fa;
-  border: 1px solid #e0e0e0;
-  border-radius: 6px;
-  padding: 8px;
-  margin-top: 10px;
-}
-
-.ml-leader-box {
-  background: #f2fbf6;
-  border: 1px solid #bce3cc;
-  border-radius: 6px;
-  padding: 8px;
-  margin-top: 10px;
-}
-
-.ml-section-header {
-  font-weight: bold;
-  color: #222;
-  font-size: 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  cursor: pointer;
-  user-select: none;
-}
-
-.ml-section-header:hover {
-  color: #3483fa;
-}
-
-#ml-calc-content, #ml-leader-content {
-  margin-top: 8px;
-}
-
-.ml-input-group {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 6px;
-}
-
-.ml-input-group input, .ml-input-group select {
-  width: 135px;
-  padding: 4px 6px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font-size: 12px;
-}
-
-.ml-profit-res {
-  margin-top: 6px;
-  padding-top: 6px;
-  border-top: 1px dashed #ccc;
-  font-weight: bold;
-  display: flex;
-  justify-content: space-between;
+  color: #17243b;
+  background: #fff;
+  border: 1px solid #dce2eb;
+  border-radius: 13px;
+  box-shadow: 0 12px 38px rgba(10, 27, 56, .22);
+  font-family: Arial, Helvetica, sans-serif;
   font-size: 13px;
 }
-
-.ml-keywords {
-  margin-top: 6px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.ml-kw-tag {
-  background: #eef3ff;
-  color: #3483fa;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-size: 11px;
-  font-weight: bold;
-}
-
-.ml-kw-tag.leader {
-  background: #dcf5e7;
-  color: #007a3d;
-}
-
-.ml-export-btn {
-  width: 100%;
-  margin-top: 10px;
-  padding: 8px;
-  background: #3483fa;
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  font-weight: bold;
-  font-size: 12.5px;
-  cursor: pointer;
-}
-
-.ml-export-btn:hover {
-  background: #2968c8;
-}
-
-.ml-card-badge {
-  background: #e6f7ee;
-  border-top: 2px solid #00a650;
-  color: #005c2b;
-  font-size: 11px;
-  padding: 6px 8px;
-  font-family: Arial, sans-serif;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.ml-card-badge.no-sales {
-  background: #f5f5f5;
-  border-top: 2px solid #ccc;
-  color: #666;
-}
-
-.ml-badge-row {
+#nima-panel * { box-sizing: border-box; }
+.nima-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-weight: bold;
-}
-
-.ml-tag-pill {
-  padding: 1px 5px;
-  border-radius: 3px;
-  font-size: 10px;
-  margin-left: 4px;
-}
-
-.ml-tag-full {
-  background: #00a650;
+  gap: 12px;
+  padding: 15px 16px 13px;
   color: #fff;
+  background: #10294f;
+  border-bottom: 1px solid rgba(255,255,255,.25);
 }
-
-.ml-tag-ad {
-  background: #ffe600;
-  color: #333;
-}
+.nima-logo { font-size: 23px; line-height: 23px; font-weight: 800; letter-spacing: .5px; }
+.nima-subtitle { margin-top: 3px; font-size: 9px; letter-spacing: .45px; }
+.nima-status { padding: 4px 7px; color: #6ee7a3; background: rgba(0,166,80,.15); border: 1px solid rgba(110,231,163,.22); border-radius: 20px; font-size: 9px; white-space: nowrap; }
+.nima-body { padding: 14px; max-height: calc(86vh - 67px); overflow-y: auto; }
+.nima-heading { margin-bottom: 12px; padding-bottom: 11px; border-bottom: 1px solid #e4e9f0; }
+.nima-heading strong { display: block; color: #142b50; font-size: 14px; }
+.nima-heading span { display: block; margin-top: 5px; color: #64748b; font-size: 11px; line-height: 1.4; }
+.nima-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.nima-metric, .nima-product-metric { min-width: 0; padding: 11px; background: #f4f6fa; border-radius: 8px; }
+.nima-metric span, .nima-product-metric span { display: block; color: #64748b; font-size: 11px; }
+.nima-metric strong { display: block; margin-top: 6px; color: #10294f; font-size: 16px; }
+.nima-metric.wide { grid-column: 1 / -1; }
+.nima-section { margin-top: 12px; padding: 11px; border: 1px solid #e3e8ef; border-radius: 8px; }
+.nima-section-title { margin-bottom: 9px; color: #17243b; font-size: 12px; font-weight: 700; }
+.nima-category { margin-bottom: 8px; color: #64748b; font-size: 11px; }
+.nima-stat { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px solid #edf0f4; }
+.nima-stat strong { color: #087c49; }
+.nima-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.nima-tag { padding: 5px 7px; color: #2454a6; background: #edf3ff; border-radius: 5px; font-size: 11px; font-weight: 700; }
+.nima-tag.leader { color: #087c49; background: #e7f7ee; }
+.nima-tag small { margin-left: 3px; font-size: 10px; font-weight: 400; }
+.nima-note, .nima-footnote { margin: 8px 0 0; color: #718096; font-size: 10px; line-height: 1.45; }
+.nima-footnote { text-align: center; }
+.nima-product-title { overflow-wrap: anywhere; }
+.nima-product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.nima-product-metric { min-height: 96px; }
+.nima-product-metric strong { display: block; margin-top: 8px; color: #10294f; font-size: 17px; line-height: 1.2; overflow-wrap: anywhere; }
+.nima-product-metric small { display: block; margin-top: 6px; color: #718096; font-size: 10px; line-height: 1.35; }
+.nima-warning { padding: 9px; background: #fff9df; border-radius: 7px; color: #725d13; }
+.nima-back { width: 100%; margin-top: 12px; padding: 10px; color: #fff; background: #10294f; border: 0; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.nima-back:hover { background: #1a3d70; }
+@media (max-width: 520px) { #nima-panel { right: 10px; bottom: 10px; width: calc(100vw - 20px); } }
