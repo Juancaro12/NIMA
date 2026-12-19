@@ -1,5 +1,5 @@
  <div align="center">
-  <img src="assets/nima-logo.png" width="550" alt="NIMA Logo">
+  <img src="assets/Logotipo NIMA de analítica y crecimiento.png" width="550" alt="NIMA Logo">
 
   # NIMA
 
