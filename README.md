@@ -1,6 +1,4 @@
- <div align="center">
-  <img src="assets/Logotipo NIMA de analítica y crecimiento.png" width="550" alt="NIMA Logo">
-</div>
+&#x20;\<div align="center">   \<img src="assets/Logotipo NIMA de analítica y crecimiento.png" width="550" alt="NIMA Logo"> \</div>
 
 # NIMA – Intelligence Commerce
 
@@ -47,15 +45,67 @@ Los datos que no estén disponibles públicamente se identificarán como no disp
 - Chrome Extensions Manifest V3.
 - DOM (Document Object Model).
 
-## Integración con Mercado Libre
+## Integración con las API oficiales de Mercado Libre
 
-El proyecto contempla la integración con las API oficiales de Mercado Libre para ampliar las capacidades de consulta y análisis de información comercial.
+NIMA contempla la integración con las API oficiales de Mercado Libre para ampliar sus capacidades de consulta y análisis de información comercial.
 
-El uso de estas API estará sujeto a los permisos concedidos, los mecanismos de autenticación y autorización, y las políticas y condiciones establecidas por Mercado Libre.
+La documentación oficial de Mercado Libre contempla recursos que permiten consultar información relacionada con las publicaciones y sus estadísticas de visitas.
+
+### Recursos oficiales relacionados con NIMA
+
+**1. Recurso de visitas (Visits Resource)**
+
+Mercado Libre dispone de un recurso oficial para consultar estadísticas de visitas de publicaciones.
+
+Documentación:
+[https://developers.mercadolibre.com.co/es_ar/gestiona-ventas/recurso-de-visitas](https://developers.mercadolibre.com.co/es_ar/gestiona-ventas/recurso-de-visitas)
+
+Entre las funcionalidades documentadas se encuentran:
+
+- Consulta de visitas totales de una publicación.
+- Consulta de visitas dentro de rangos de fechas específicos.
+- Consulta de visitas agrupadas por intervalos de tiempo.
+- Consulta de visitas de publicaciones asociadas a un vendedor.
+
+Estos recursos permiten obtener información como `total_visits` y `results`, que pueden utilizarse para desarrollar indicadores de comportamiento y rendimiento de publicaciones.
+
+**2. Autenticación y autorización mediante OAuth 2.0**
+
+Mercado Libre establece OAuth 2.0 como mecanismo oficial para autorizar aplicaciones que necesitan acceder a recursos de las cuentas de los vendedores.
+
+Documentación:
+[https://developers.mercadolibre.com.co/es_co/autenticacion-y-autorizacion](https://developers.mercadolibre.com.co/es_co/autenticacion-y-autorizacion)
+
+Este mecanismo permitirá que, en una futura etapa de desarrollo, cada usuario pueda conectar su propia cuenta de Mercado Libre con NIMA y conceder los permisos correspondientes.
+
+**3. Obtención y administración de Access Tokens**
+
+La API contempla el uso de tokens de acceso para realizar consultas autorizadas, así como mecanismos de actualización de dichos tokens.
+
+Documentación:
+[https://developers.mercadolibre.com.co/obtencion-del-access-token](https://developers.mercadolibre.com.co/obtencion-del-access-token)
+
+NIMA implementará estos mecanismos siguiendo los requisitos de seguridad establecidos por Mercado Libre.
+
+### Aplicación de estos recursos en NIMA
+
+La integración permitirá ampliar las funcionalidades actuales de la extensión:
+
+| Recurso                      | Aplicación en NIMA                                        |
+| ---------------------------- | --------------------------------------------------------- |
+| Visitas totales              | Consultar el número de visitas de publicaciones.          |
+| Visitas por fechas           | Analizar el comportamiento durante períodos determinados. |
+| Visitas por intervalos       | Identificar tendencias de tráfico.                        |
+| Información de publicaciones | Complementar los indicadores comerciales.                 |
+| OAuth 2.0                    | Permitir que cada vendedor conecte su cuenta.             |
+
+Los indicadores de ventas mensuales serán estimaciones calculadas a partir de los datos disponibles y no se presentarán como cifras oficiales cuando no exista información suficiente para respaldarlos.
+
+**Importante:** La existencia de estos recursos en la documentación oficial no implica autorización automática para utilizarlos. Su implementación estará sujeta a la aprobación de la aplicación, los permisos concedidos y las condiciones de acceso establecidas por Mercado Libre.
 
 NIMA no pretende acceder a información privada de vendedores ni recopilar datos restringidos sin autorización.
 
-### Autenticación e inicio de sesión (desarrollo futuro)
+## Autenticación e inicio de sesión (desarrollo futuro)
 
 En caso de obtener la autorización de Mercado Libre para utilizar sus API oficiales, se desarrollará una nueva etapa de implementación que incorporará un sistema de autenticación para los usuarios de NIMA.
 
@@ -67,9 +117,7 @@ Esta etapa contempla:
 - **Gestión de tokens:** administración segura de los tokens de acceso y actualización necesarios para las consultas a la API.
 - **Integración de información:** utilización de los endpoints autorizados para ampliar los datos disponibles en los análisis de publicaciones y mercados.
 
-Estas funcionalidades no forman parte de la versión demostrativa actual. Su desarrollo dependerá de la aprobación de las credenciales y permisos correspondientes por parte de Mercado Libre.
-
-El propósito es que NIMA evolucione hacia una herramienta de inteligencia comercial integrada oficialmente con el ecosistema de Mercado Libre, respetando sus políticas de privacidad, seguridad y uso de API.
+Estas funcionalidades no forman parte de la versión demostrativa actual. Su desarrollo dependerá de la aprobación de los permisos correspondientes por parte de Mercado Libre.
 
 ## Privacidad y uso de datos
 
@@ -78,6 +126,16 @@ NIMA está diseñado para analizar información disponible en las páginas consu
 En futuras versiones, cualquier acceso a información asociada a una cuenta se realizará mediante los mecanismos oficiales de autenticación y autorización de Mercado Libre.
 
 El proyecto busca mantener un uso responsable de la información y respetar las políticas de la plataforma.
+
+## Demostración del funcionamiento
+
+Se encuentra disponible una demostración en video de la versión funcional actual de NIMA.
+
+**Video de demostración:**
+
+[https://www.youtube.com/watch?v=oAxzRelFWfg](https://www.youtube.com/watch?v=oAxzRelFWfg)
+
+El video presenta las funcionalidades implementadas, la interfaz de análisis y el comportamiento de la extensión durante la navegación por Mercado Libre.
 
 ## Estado del proyecto
 
@@ -95,7 +153,6 @@ Una vez obtenida la autorización correspondiente, se avanzará con el desarroll
 
 ## Desarrollador
 
-**Juan Caro**  
-Colombia.
+**Juan Caro**
 
----
+Colombia.
