@@ -1,6 +1,6 @@
  <div align="center">
   <img src="assets/Logotipo NIMA de analítica y crecimiento.png" width="550" alt="NIMA Logo">
-
+ </div>
  # NIMA – Intelligence Commerce
 
 ### Analiza · Descubre · Vende mejor
