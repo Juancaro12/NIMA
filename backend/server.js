@@ -13,7 +13,7 @@ const REDIRECT_URI = process.env.ML_REDIRECT_URI;
 // Clave que la extensión envía para usar las rutas de datos.
 const NIMA_API_KEY = process.env.NIMA_API_KEY;
 
-const consultarVisitas = crearClienteVisitas({
+const mercadoLibre = crearClienteVisitas({
   clientId: CLIENT_ID,
   clientSecret: CLIENT_SECRET
 });
@@ -81,12 +81,12 @@ app.get("/visitas/:itemId", exigirClave, async (req, res) => {
   }
 
   try {
-    res.json(await consultarVisitas(itemId));
+    res.json(await mercadoLibre.visitas(itemId));
   } catch (err) {
-    console.error("Error consultando visitas:", itemId, err.status, err.codigo, err.message);
+    console.error("Error consultando visitas:", itemId, err.acceso, err.status, err.codigo, err.message);
 
     // El código original de Mercado Libre ayuda a saber qué permiso falta.
-    const detalle = { estado: err.status || null, codigo: err.codigo || null };
+    const detalle = { estado: err.status || null, codigo: err.codigo || null, acceso: err.acceso || null };
 
     if (err.alPedirToken) {
       return res.status(502).json({
@@ -98,7 +98,7 @@ app.get("/visitas/:itemId", exigirClave, async (req, res) => {
     if (err.status === 403) {
       return res.status(403).json({
         error: "sin_permiso",
-        mensaje: "Mercado Libre solo permite ver las visitas de las publicaciones de tu cuenta.",
+        mensaje: "Mercado Libre no permite ver las visitas de esta publicación.",
         detalle
       });
     }
@@ -190,6 +190,9 @@ app.get("/oauth/mercadolibre/callback", async (req, res) => {
   }
 
   try {
+    // Se consulta antes del intercambio para no pedir otro token después.
+    const duenio = await mercadoLibre.idDuenio();
+
     const tokenResponse = await fetch(
       "https://api.mercadolibre.com/oauth/token",
       {
@@ -237,8 +240,16 @@ app.get("/oauth/mercadolibre/callback", async (req, res) => {
       );
     }
 
-    // No guardar ni mostrar tokens en esta etapa de pruebas.
-    console.log("NIMA: usuario de prueba autorizado", userData.id);
+    // Esta ruta es pública: solo se usa la cuenta dueña de la aplicación.
+    if (!duenio || String(userData.id) !== duenio) {
+      return res.status(403).send(
+        "Por ahora NIMA solo acepta la cuenta dueña de la aplicación."
+      );
+    }
+
+    // El token se guarda solo en memoria y nunca se muestra.
+    mercadoLibre.conectarCuenta(tokenData);
+    console.log("NIMA: cuenta conectada", userData.id);
 
     res.send(`
       <html>
@@ -246,7 +257,7 @@ app.get("/oauth/mercadolibre/callback", async (req, res) => {
         <body style="font-family:Arial;padding:35px">
           <h1>¡NIMA conectado!</h1>
           <p>La autorización de Mercado Libre fue exitosa.</p>
-          <p>Usuario de prueba: ${String(userData.id)}</p>
+          <p>Cuenta: ${String(userData.id)}</p>
           <p>Ya puedes cerrar esta ventana.</p>
         </body>
       </html>

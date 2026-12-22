@@ -50,10 +50,21 @@ function resumirVisitas(data) {
   };
 }
 
+function crearToken(data) {
+  return {
+    valor: data.access_token,
+    usuario: data.user_id ? String(data.user_id) : null,
+    // Se deja de usar un minuto antes de que caduque.
+    caduca: Date.now() + (Number(data.expires_in) || 0) * 1000 - 60 * 1000
+  };
+}
+
 function crearClienteVisitas({ clientId, clientSecret, fetch = globalThis.fetch }) {
   // El token vive solo en memoria y nunca sale del servidor.
   let token = null;
   let solicitud = null;
+  // Token de la cuenta conectada con OAuth. Tiene prioridad mientras sea válido.
+  let tokenCuenta = null;
 
   async function pedirToken() {
     const respuesta = await fetch(TOKEN_URL, {
@@ -77,15 +88,12 @@ function crearClienteVisitas({ clientId, clientSecret, fetch = globalThis.fetch 
       throw error;
     }
 
-    token = {
-      valor: data.access_token,
-      // Se renueva un minuto antes de que caduque.
-      caduca: Date.now() + (Number(data.expires_in) || 0) * 1000 - 60 * 1000
-    };
+    token = crearToken(data);
     return token.valor;
   }
 
   function obtenerToken() {
+    if (tokenCuenta && Date.now() < tokenCuenta.caduca) return tokenCuenta.valor;
     if (token && Date.now() < token.caduca) return token.valor;
     // Las consultas simultáneas comparten una sola petición de token.
     solicitud ??= pedirToken().finally(() => { solicitud = null; });
@@ -104,15 +112,34 @@ function crearClienteVisitas({ clientId, clientSecret, fetch = globalThis.fetch 
 
     if (respuesta.status === 401 && reintentar) {
       if (token?.valor === acceso) token = null;
+      if (tokenCuenta?.valor === acceso) tokenCuenta = null;
       return consultar(itemId, false);
     }
 
     const data = await respuesta.json().catch(() => null);
-    if (!respuesta.ok || !data) throw new ErrorMercadoLibre(respuesta.status, data);
-    return data;
+    const tipo = tokenCuenta?.valor === acceso ? "cuenta" : "aplicacion";
+    if (!respuesta.ok || !data) {
+      const error = new ErrorMercadoLibre(respuesta.status, data);
+      error.acceso = tipo;
+      throw error;
+    }
+    return { data, acceso: tipo };
   }
 
-  return async itemId => ({ itemId, ...resumirVisitas(await consultar(itemId)) });
+  // Cuenta dueña de la aplicación, según el token propio de la aplicación.
+  async function idDuenio() {
+    if (!token) await obtenerToken();
+    return token?.usuario ?? null;
+  }
+
+  return {
+    idDuenio,
+    conectarCuenta(data) { tokenCuenta = crearToken(data); },
+    async visitas(itemId) {
+      const { data, acceso } = await consultar(itemId);
+      return { itemId, acceso, ...resumirVisitas(data) };
+    }
+  };
 }
 
 module.exports = { crearClienteVisitas, resumirVisitas };

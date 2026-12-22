@@ -4,6 +4,7 @@ const assert = require("node:assert/strict");
 process.env.ML_CLIENT_ID = "app-de-prueba";
 process.env.ML_CLIENT_SECRET = "secreto-de-prueba";
 process.env.NIMA_API_KEY = "clave-de-prueba";
+process.env.ML_REDIRECT_URI = "https://example.com";
 
 const fetchReal = globalThis.fetch;
 let responder;
@@ -16,7 +17,7 @@ const app = require("../server");
 const { crearClienteVisitas, resumirVisitas } = require("../visitas");
 
 const json = (status, data) => new Response(JSON.stringify(data), { status });
-const tokenOk = () => json(200, { access_token: "token-ml", expires_in: 21600 });
+const tokenOk = () => json(200, { access_token: "token-ml", expires_in: 21600, user_id: 77 });
 
 function ventana(hasta, dias = 150) {
   const fin = Date.parse(hasta);
@@ -83,7 +84,7 @@ test("devuelve las visitas de la publicación pedida", async () => {
 test("comparte el token entre consultas y lo renueva ante un 401", async () => {
   let tokens = 0;
   let rechazar = false;
-  const consultar = crearClienteVisitas({
+  const { visitas: consultar } = crearClienteVisitas({
     clientId: "a",
     clientSecret: "b",
     fetch: async (url, opciones) => {
@@ -105,8 +106,41 @@ test("comparte el token entre consultas y lo renueva ante un 401", async () => {
 });
 
 test("distingue las credenciales rechazadas", async () => {
-  const consultar = crearClienteVisitas({
+  const { visitas: consultar } = crearClienteVisitas({
     clientId: "a", clientSecret: "b", fetch: async () => json(400, { error: "invalid_client" })
   });
   await assert.rejects(consultar("MCO1"), { alPedirToken: true, codigo: "invalid_client" });
+});
+
+async function autorizar(usuario) {
+  const inicio = await fetchReal(`${base}/oauth/mercadolibre`, { redirect: "manual" });
+  const state = new URL(inicio.headers.get("location")).searchParams.get("state");
+  responder = (url, opciones) => {
+    if (url.endsWith("/users/me")) return json(200, { id: usuario });
+    if (opciones.body?.get("grant_type") === "authorization_code") {
+      assert.equal(opciones.body.get("redirect_uri"), "https://example.com");
+      return json(200, { access_token: `token-${usuario}`, expires_in: 21600, user_id: usuario });
+    }
+    if (url.endsWith("/oauth/token")) return tokenOk();
+    return opciones.headers.Authorization === "Bearer token-77"
+      ? json(200, ventana("2026-06-15"))
+      : json(403, { error: "forbidden" });
+  };
+  return fetchReal(`${base}/oauth/mercadolibre/callback?code=c&state=${state}`);
+}
+
+test("no usa una cuenta distinta de la dueña de la aplicación", async () => {
+  assert.equal((await autorizar(88)).status, 403);
+  const r = await pedir("MCO5");
+  assert.equal(r.status, 403);
+  assert.equal((await r.json()).detalle.acceso, "aplicacion");
+});
+
+test("usa la cuenta dueña cuando se conecta, sin mostrar el token", async () => {
+  const pagina = await autorizar(77);
+  assert.equal(pagina.status, 200);
+  assert.ok(!(await pagina.text()).includes("token-77"));
+  const r = await pedir("MCO5");
+  assert.equal(r.status, 200);
+  assert.equal((await r.json()).acceso, "cuenta");
 });
