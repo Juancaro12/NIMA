@@ -42,7 +42,7 @@ Los datos que no estén disponibles públicamente se identificarán como no disp
 
 ### 3. Visitas mensuales
 
-Al abrir una publicación, NIMA muestra sus visitas de los últimos 30 días y las de los últimos meses. Los datos vienen de la API de Mercado Libre, que permite consultar hasta 150 días.
+Al abrir una publicación, NIMA muestra sus visitas de los últimos 30 días y las de los últimos meses. Los datos vienen de la API de Mercado Libre, que permite consultar hasta 150 días. Con el acceso propio de la aplicación solo funciona en las publicaciones de su cuenta dueña: para las de otros vendedores, Mercado Libre responde 403.
 
 Para activarlas:
 
