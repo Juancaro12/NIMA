@@ -13,7 +13,7 @@ globalThis.fetch = (url, opciones) =>
     : fetchReal(url, opciones);
 
 const app = require("../server");
-const { crearClienteVisitas, resumirVisitas } = require("../visitas");
+const { crearClienteVisitas, rangosDeConsulta, resumirVisitas } = require("../visitas");
 
 const json = (status, data) => new Response(JSON.stringify(data), { status });
 const tokenOk = () => json(200, { access_token: "token-ml", expires_in: 21600 });
@@ -109,4 +109,45 @@ test("distingue las credenciales rechazadas", async () => {
     clientId: "a", clientSecret: "b", fetch: async () => json(400, { error: "invalid_client" })
   });
   await assert.rejects(consultar("MCO1"), { alPedirToken: true, codigo: "invalid_client" });
+});
+
+test("calcula los meses completos dentro de 150 días", () => {
+  const { inicio30, desde, meses } = rangosDeConsulta(new Date("2026-12-22T15:00:00Z"));
+  assert.equal(inicio30, "2026-11-22");
+  assert.equal(desde, "2026-07-25");
+  assert.deepEqual(meses.map(m => [m.desde, m.hasta, m.enCurso]), [
+    ["2026-08-01", "2026-09-01", false], ["2026-09-01", "2026-10-01", false],
+    ["2026-10-01", "2026-11-01", false], ["2026-11-01", "2026-12-01", false],
+    ["2026-12-01", "2026-12-22", true]
+  ]);
+  assert.ok(rangosDeConsulta(new Date("2026-12-01T05:00:00Z")).meses.every(m => m.desde < m.hasta));
+});
+
+test("si time_window responde 403, usa la consulta por rangos", async () => {
+  const consultar = crearClienteVisitas({
+    clientId: "a", clientSecret: "b",
+    fetch: async url => {
+      if (url.endsWith("/oauth/token")) return tokenOk();
+      if (url.includes("/time_window")) return json(403, { error: "forbidden" });
+      assert.match(url, /\/items\/visits\?ids=MCO7&date_from=\d{4}-\d\d-\d\d&date_to=/);
+      return json(200, { item_id: "MCO7", total_visits: 9 });
+    }
+  });
+  const r = await consultar("MCO7");
+  assert.equal(r.ultimos30Dias, 9);
+  assert.ok(r.meses.length >= 4 && r.meses.every(m => m.visitas === 9));
+});
+
+test("si las dos vías responden 403, informa el primer error con dos consultas", async () => {
+  let consultas = 0;
+  const consultar = crearClienteVisitas({
+    clientId: "a", clientSecret: "b",
+    fetch: async url => {
+      if (url.endsWith("/oauth/token")) return tokenOk();
+      consultas++;
+      return json(403, { error: url.includes("/time_window") ? "forbidden" : "otro" });
+    }
+  });
+  await assert.rejects(consultar("MCO8"), { status: 403, codigo: "forbidden" });
+  assert.equal(consultas, 2);
 });
