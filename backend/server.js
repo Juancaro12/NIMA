@@ -98,7 +98,7 @@ app.get("/visitas/:itemId", exigirClave, async (req, res) => {
     if (err.status === 403) {
       return res.status(403).json({
         error: "sin_permiso",
-        mensaje: "Mercado Libre no permite ver las visitas de esta publicación.",
+        mensaje: "Mercado Libre solo permite ver las visitas de las publicaciones de tu cuenta.",
         detalle
       });
     }
