@@ -100,20 +100,17 @@ function crearClienteVisitas({ clientId, clientSecret, fetch = globalThis.fetch 
     return solicitud;
   }
 
-  async function consultar(itemId, reintentar = true) {
+  async function consultar(ruta, reintentar = true) {
     const acceso = await obtenerToken();
-    const respuesta = await fetch(
-      `${API_URL}/items/${itemId}/visits/time_window?last=${DIAS_CONSULTA}&unit=day`,
-      {
-        headers: { Authorization: `Bearer ${acceso}` },
-        signal: AbortSignal.timeout(ESPERA_MS)
-      }
-    );
+    const respuesta = await fetch(`${API_URL}${ruta}`, {
+      headers: { Authorization: `Bearer ${acceso}` },
+      signal: AbortSignal.timeout(ESPERA_MS)
+    });
 
     if (respuesta.status === 401 && reintentar) {
       if (token?.valor === acceso) token = null;
       if (tokenCuenta?.valor === acceso) tokenCuenta = null;
-      return consultar(itemId, false);
+      return consultar(ruta, false);
     }
 
     const data = await respuesta.json().catch(() => null);
@@ -134,9 +131,12 @@ function crearClienteVisitas({ clientId, clientSecret, fetch = globalThis.fetch 
 
   return {
     idDuenio,
+    consultar,
     conectarCuenta(data) { tokenCuenta = crearToken(data); },
     async visitas(itemId) {
-      const { data, acceso } = await consultar(itemId);
+      const { data, acceso } = await consultar(
+        `/items/${itemId}/visits/time_window?last=${DIAS_CONSULTA}&unit=day`
+      );
       return { itemId, acceso, ...resumirVisitas(data) };
     }
   };
