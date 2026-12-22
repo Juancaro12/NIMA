@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "NIMA - Intelligence Commerce",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Analiza nichos y publicaciones individuales de Mercado Libre Colombia.",
   "permissions": ["storage"],
   "host_permissions": ["https://*.mercadolibre.com.co/*", "https://nima-api.onrender.com/*"],

@@ -274,8 +274,6 @@ app.get("/oauth/mercadolibre/callback", async (req, res) => {
 if (require.main === module) {
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`NIMA API escuchando en puerto ${PORT}`);
-    // Temporal: comprueba qué datos públicos entrega Mercado Libre.
-    require("./diagnostico")(mercadoLibre);
   });
 }
 
