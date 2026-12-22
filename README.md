@@ -51,6 +51,15 @@ Para activarlas:
 
 La aplicación de Mercado Libre debe tener activado el flujo Client Credentials y el permiso de lectura de métricas.
 
+### 4. Demanda reciente
+
+El total de ventas no dice si una publicación se vende hoy. Por eso NIMA clasifica su demanda reciente como alta, media o baja con lo que muestra la propia página:
+
+- **Sello «Más vendido»** con su puesto en la categoría: demanda alta.
+- **Fechas de las opiniones.** Al pulsar **Revisar demanda reciente**, NIMA ordena las opiniones por «Más recientes» y las cuenta: 10 o más en 30 días es alta, 3 o más en 90 días es media y menos es baja.
+
+Con menos de 5 opiniones muestra «Datos insuficientes». Si Mercado Libre mezcla opiniones de varios países, solo cuenta las de Colombia. Es una señal, no un número de ventas ni de visitas. La API de Mercado Libre responde 403 a las opiniones y a los más vendidos con las credenciales actuales, por eso se leen de la página.
+
 ## Tecnologías utilizadas
 
 - JavaScript.

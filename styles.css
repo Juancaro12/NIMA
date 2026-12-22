@@ -58,6 +58,11 @@
 .nima-visits-total { margin-bottom: 10px; }
 .nima-visits-total strong { display: block; color: #10294f; font-size: 24px; line-height: 1.2; }
 .nima-visits-total span { color: #64748b; font-size: 11px; }
+.nima-demand-level { color: #64748b; font-size: 20px; font-weight: 700; line-height: 1.2; }
+.nima-demand-level[data-level="alta"] { color: #087c49; }
+.nima-demand-level[data-level="media"] { color: #a15c00; }
+.nima-demand-level[data-level="baja"] { color: #b42318; }
+.nima-back:disabled { opacity: .65; cursor: default; }
 .nima-month { margin-top: 8px; }
 .nima-month-label { display: flex; justify-content: space-between; font-size: 11px; }
 .nima-month-label strong { color: #10294f; }
