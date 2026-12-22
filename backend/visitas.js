@@ -134,7 +134,6 @@ function crearClienteVisitas({ clientId, clientSecret, fetch = globalThis.fetch 
 
   return {
     idDuenio,
-    obtenerToken,
     conectarCuenta(data) { tokenCuenta = crearToken(data); },
     async visitas(itemId) {
       const { data, acceso } = await consultar(itemId);
