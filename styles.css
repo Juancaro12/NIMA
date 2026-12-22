@@ -54,6 +54,15 @@
 .nima-product-metric { min-height: 96px; }
 .nima-product-metric strong { display: block; margin-top: 8px; color: #10294f; font-size: 17px; line-height: 1.2; overflow-wrap: anywhere; }
 .nima-product-metric small { display: block; margin-top: 6px; color: #718096; font-size: 10px; line-height: 1.35; }
+.nima-visits { margin: 0 0 12px; }
+.nima-visits-total { margin-bottom: 10px; }
+.nima-visits-total strong { display: block; color: #10294f; font-size: 24px; line-height: 1.2; }
+.nima-visits-total span { color: #64748b; font-size: 11px; }
+.nima-month { margin-top: 8px; }
+.nima-month-label { display: flex; justify-content: space-between; font-size: 11px; }
+.nima-month-label strong { color: #10294f; }
+.nima-month-bar { height: 5px; margin-top: 4px; overflow: hidden; background: #edf0f4; border-radius: 3px; }
+.nima-month-bar i { display: block; height: 100%; background: #2454a6; border-radius: 3px; }
 .nima-warning { padding: 9px; background: #fff9df; border-radius: 7px; color: #725d13; }
 .nima-back { width: 100%; margin-top: 12px; padding: 10px; color: #fff; background: #10294f; border: 0; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; }
 .nima-back:hover { background: #1a3d70; }

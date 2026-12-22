@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>NIMA - Conexión</title>
+  <style>
+    body { max-width: 440px; margin: 48px auto; padding: 0 20px; color: #17243b; font: 14px Arial, Helvetica, sans-serif; }
+    h1 { color: #10294f; font-size: 22px; }
+    p { color: #64748b; line-height: 1.5; }
+    label { display: block; margin-top: 16px; font-weight: 700; }
+    input { box-sizing: border-box; width: 100%; margin-top: 6px; padding: 10px; border: 1px solid #dce2eb; border-radius: 7px; font-size: 14px; }
+    button { margin-top: 18px; padding: 11px 18px; color: #fff; background: #10294f; border: 0; border-radius: 7px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Conectar NIMA</h1>
+  <p>Con esta clave la extensión consulta las visitas en el servidor de NIMA. Se guarda solo en este navegador.</p>
+  <form id="form">
+    <label for="apiKey">Clave de NIMA (la variable NIMA_API_KEY de Render)</label>
+    <input id="apiKey" type="password" autocomplete="off" required>
+    <button type="submit">Guardar</button>
+  </form>
+  <p id="status" role="status"></p>
+  <script src="opciones.js"></script>
+</body>
+</html>

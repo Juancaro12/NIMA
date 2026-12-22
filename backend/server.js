@@ -2,6 +2,7 @@
 const express = require("express");
 const cors = require("cors");
 const crypto = require("crypto");
+const { crearClienteVisitas } = require("./visitas");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -9,6 +10,13 @@ const PORT = process.env.PORT || 3000;
 const CLIENT_ID = process.env.ML_CLIENT_ID;
 const CLIENT_SECRET = process.env.ML_CLIENT_SECRET;
 const REDIRECT_URI = process.env.ML_REDIRECT_URI;
+// Clave que la extensión envía para usar las rutas de datos.
+const NIMA_API_KEY = process.env.NIMA_API_KEY;
+
+const consultarVisitas = crearClienteVisitas({
+  clientId: CLIENT_ID,
+  clientSecret: CLIENT_SECRET
+});
 
 app.use(cors());
 app.use(express.json());
@@ -38,6 +46,75 @@ app.get("/", (req, res) => {
 // Comprobar servidor
 app.get("/health", (req, res) => {
   res.json({ status: "ok" });
+});
+
+function exigirClave(req, res, next) {
+  if (!NIMA_API_KEY || !CLIENT_ID || !CLIENT_SECRET) {
+    return res.status(503).json({
+      error: "sin_configurar",
+      mensaje: "Faltan variables de configuración en Render."
+    });
+  }
+
+  const hash = valor => crypto.createHash("sha256").update(valor).digest();
+  const recibida = (req.get("Authorization") || "").replace(/^Bearer /, "");
+
+  if (!crypto.timingSafeEqual(hash(recibida), hash(NIMA_API_KEY))) {
+    return res.status(401).json({
+      error: "clave_invalida",
+      mensaje: "La clave de NIMA no es correcta."
+    });
+  }
+
+  next();
+}
+
+// Visitas mensuales de una publicación
+app.get("/visitas/:itemId", exigirClave, async (req, res) => {
+  const { itemId } = req.params;
+
+  if (!/^MCO\d{1,15}$/.test(itemId)) {
+    return res.status(400).json({
+      error: "publicacion_invalida",
+      mensaje: "El código de la publicación no es válido."
+    });
+  }
+
+  try {
+    res.json(await consultarVisitas(itemId));
+  } catch (err) {
+    console.error("Error consultando visitas:", itemId, err.status, err.codigo, err.message);
+
+    // El código original de Mercado Libre ayuda a saber qué permiso falta.
+    const detalle = { estado: err.status || null, codigo: err.codigo || null };
+
+    if (err.alPedirToken) {
+      return res.status(502).json({
+        error: "acceso_rechazado",
+        mensaje: "Mercado Libre no aceptó las credenciales de la aplicación.",
+        detalle
+      });
+    }
+    if (err.status === 403) {
+      return res.status(403).json({
+        error: "sin_permiso",
+        mensaje: "Mercado Libre no permite ver las visitas de esta publicación.",
+        detalle
+      });
+    }
+    if (err.status === 404) {
+      return res.status(404).json({
+        error: "no_encontrada",
+        mensaje: "Mercado Libre no encontró esta publicación.",
+        detalle
+      });
+    }
+    res.status(502).json({
+      error: "mercado_libre",
+      mensaje: "Mercado Libre no respondió bien. Inténtalo de nuevo en unos minutos.",
+      detalle
+    });
+  }
 });
 
 // Iniciar OAuth con PKCE
@@ -183,7 +260,11 @@ app.get("/oauth/mercadolibre/callback", async (req, res) => {
   }
 });
 
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(`NIMA API escuchando en puerto ${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, "0.0.0.0", () => {
+    console.log(`NIMA API escuchando en puerto ${PORT}`);
+  });
+}
+
+module.exports = app;
 
