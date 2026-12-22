@@ -68,7 +68,7 @@
   }
 
   function isProductPage() {
-    return /\/p\//i.test(location.pathname) || /MLC-\d+/i.test(location.pathname) ||
+    return /\/p\//i.test(location.pathname) || /MCO-\d+/i.test(location.pathname) ||
       Boolean(document.querySelector('.ui-pdp-container, [data-testid="pdp-container"], .ui-pdp-gallery'));
   }
 
@@ -160,6 +160,67 @@
     return document.querySelector('.ui-pdp-title, h1[data-testid="title"], h1')?.innerText?.trim() || document.title;
   }
 
+  // Código (MCO…) de la publicación abierta. En las páginas de catálogo la URL
+  // trae el código del producto, no el de la publicación que se está mostrando.
+  function getItemId() {
+    const fromPath = location.pathname.match(/^\/MCO-?(\d+)/i);
+    if (fromPath) return `MCO${fromPath[1]}`;
+    const fromForm = document.querySelector('input[name="item_id"], input[name="itemId"]')?.value;
+    if (/^MCO\d+$/.test(fromForm || '')) return fromForm;
+    return location.hash.match(/[#&]wid=(MCO\d+)/)?.[1] || null;
+  }
+
+  function monthName(month) {
+    const [year, number] = month.split('-').map(Number);
+    return new Date(year, number - 1, 1).toLocaleDateString('es-CO', { month: 'long', year: 'numeric' });
+  }
+
+  function renderVisits(data) {
+    const max = Math.max(1, ...data.meses.map(({ visitas }) => visitas));
+    const rows = [...data.meses].reverse().map(({ mes, visitas, enCurso }) => `
+      <div class="nima-month">
+        <div class="nima-month-label"><span>${escapeHTML(monthName(mes))}${enCurso ? ' (en curso)' : ''}</span><strong>${formatNumber(visitas)}</strong></div>
+        <div class="nima-month-bar"><i style="width:${visitas / max * 100}%"></i></div>
+      </div>`).join('');
+    return `
+      <div class="nima-visits-total"><strong>${formatNumber(data.ultimos30Dias)}</strong><span>visitas en los últimos 30 días</span></div>
+      ${rows}
+      <p class="nima-note">Datos de Mercado Libre hasta el ${escapeHTML(data.hasta)}.</p>`;
+  }
+
+  async function loadVisits(panel) {
+    const box = panel.querySelector('#nima-visits');
+    const itemId = getItemId();
+    const showMessage = (text) => { box.innerHTML = `<p class="nima-note">${escapeHTML(text)}</p>`; };
+
+    if (!itemId) {
+      showMessage('No se pudo identificar esta publicación.');
+      return;
+    }
+    let result;
+    try {
+      result = await chrome.runtime.sendMessage({ type: 'visitas', itemId });
+    } catch {
+      result = { error: 'extension', mensaje: 'NIMA se actualizó. Recarga esta página.' };
+    }
+    // Si se abrió otra publicación mientras tanto, este panel ya no está en la página.
+    if (!panel.isConnected) return;
+
+    if (result?.data) {
+      box.innerHTML = renderVisits(result.data);
+      return;
+    }
+    showMessage(result?.mensaje || 'No se pudieron consultar las visitas.');
+    if (['sin_conectar', 'clave_invalida'].includes(result?.error)) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'nima-back';
+      button.textContent = 'Conectar NIMA';
+      button.addEventListener('click', () => chrome.runtime.sendMessage({ type: 'opciones' }));
+      box.append(button);
+    }
+  }
+
   function renderProductPage() {
     const text = document.body.innerText || '';
     const title = getProductTitle();
@@ -175,18 +236,23 @@
 
     const content = `
       <div class="nima-heading"><strong>Análisis de publicación</strong><span class="nima-product-title">${escapeHTML(title)}</span></div>
+      <section class="nima-section nima-visits">
+        <div class="nima-section-title">Visitas mensuales</div>
+        <div id="nima-visits"><p class="nima-note">Consultando… La primera consulta puede tardar cerca de un minuto.</p></div>
+      </section>
       <div class="nima-product-grid">
-        ${metric('Visitas visibles', views === null ? 'No disponible' : formatNumber(views), views === null ? 'Este dato no está expuesto en la página pública.' : 'Conteo encontrado en la página')}
+        ${views === null ? '' : metric('Visitas visibles', formatNumber(views), 'Conteo encontrado en la página')}
         ${metric('Unidades vendidas', sold === null ? 'No disponible' : formatNumber(sold), 'Total acumulado visible en la publicación')}
         ${metric('Promedio de unidades / mes', monthlyAverage === null ? 'No calculable' : formatNumber(monthlyAverage), ageMonths === null ? 'Falta la antigüedad de la publicación.' : `Calculado sobre ${ageMonths.toFixed(1)} meses activos`)}
         ${metric('Conversión visitas a ventas', conversion === null ? 'No calculable' : `${conversion.toFixed(2)}%`, 'Solo se calcula si ambos datos están visibles')}
       </div>
       ${renderCommission(category)}
-      <p class="nima-note nima-warning">NIMA solo muestra datos que puede leer de la página. Las visitas y las ventas mensuales pueden requerir acceso autorizado a la API de Mercado Libre. El promedio mensual es una estimación del total vendido dividido por la antigüedad visible; no equivale a ventas reales de los últimos 30 días.</p>
+      <p class="nima-note nima-warning">Las visitas mensuales vienen de la API de Mercado Libre. Los demás datos se leen de la página. El promedio mensual es una estimación del total vendido dividido por la antigüedad visible; no equivale a ventas reales de los últimos 30 días.</p>
       <button class="nima-back" id="nima-back-market" type="button">Volver al análisis del nicho</button>
     `;
     const panel = createPanel(content, 'product');
     panel.querySelector('#nima-back-market')?.addEventListener('click', () => history.back());
+    loadVisits(panel);
   }
 
   function escapeHTML(value) {

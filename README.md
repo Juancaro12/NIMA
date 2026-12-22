@@ -40,6 +40,17 @@ Al ingresar a una publicación, NIMA cambia su interfaz para presentar informaci
 
 Los datos que no estén disponibles públicamente se identificarán como no disponibles y podrán incorporarse mediante futuras integraciones autorizadas.
 
+### 3. Visitas mensuales
+
+Al abrir una publicación, NIMA muestra sus visitas de los últimos 30 días y las de los últimos meses. Los datos vienen de la API de Mercado Libre, que permite consultar hasta 150 días.
+
+Para activarlas:
+
+1. En Render, define `ML_CLIENT_ID`, `ML_CLIENT_SECRET` y `NIMA_API_KEY` (una clave larga que inventas tú).
+2. En la extensión, pulsa **Conectar NIMA** dentro del panel y escribe el mismo valor de `NIMA_API_KEY`.
+
+La aplicación de Mercado Libre debe tener activado el flujo Client Credentials y el permiso de lectura de métricas.
+
 ## Tecnologías utilizadas
 
 - JavaScript.

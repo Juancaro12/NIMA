@@ -1,10 +1,12 @@
 {
   "manifest_version": 3,
   "name": "NIMA - Intelligence Commerce",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Analiza nichos y publicaciones individuales de Mercado Libre Colombia.",
-  "permissions": [],
-  "host_permissions": ["https://*.mercadolibre.com.co/*"],
+  "permissions": ["storage"],
+  "host_permissions": ["https://*.mercadolibre.com.co/*", "https://nima-api.onrender.com/*"],
+  "background": { "service_worker": "background.js" },
+  "options_ui": { "page": "opciones.html", "open_in_tab": true },
   "content_scripts": [
     {
       "matches": ["https://*.mercadolibre.com.co/*", "http://*.mercadolibre.com.co/*"],
